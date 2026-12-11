@@ -21,9 +21,21 @@ h2{font-size:28px;color:#0b3d91;margin-bottom:28px;text-align:center}
 .notice li{list-style:none;padding:14px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between}
 .notice span{color:#888}
 footer{background:#222;color:#aaa;text-align:center;padding:30px 5%;font-size:14px}
+.auth-btn{margin-left:24px;background:#0b3d91;color:#fff;border:0;padding:8px 18px;border-radius:20px;font-weight:700;cursor:pointer;font-family:inherit}
+.user{margin-left:20px;font-size:14px;color:#555}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:16px;padding:32px;width:90%;max-width:380px;position:relative}
+.box h3{color:#0b3d91;margin-bottom:16px;text-align:center}
+.tabs{display:flex;margin-bottom:16px}.tabs button{flex:1;padding:10px;border:0;background:#eef2f8;cursor:pointer;font-family:inherit;font-weight:600}
+.tabs button.on{background:#0b3d91;color:#fff}
+.box input{width:100%;padding:12px;margin-bottom:12px;border:1px solid #ccd;border-radius:8px;font-size:15px;font-family:inherit}
+.box .submit{width:100%;padding:12px;border:0;border-radius:8px;background:#e4572e;color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+.msg{margin-top:12px;font-size:14px;text-align:center;min-height:20px}.msg.err{color:#c0392b}.msg.ok{color:#1e8449}
+.x{position:absolute;right:14px;top:8px;border:0;background:none;font-size:24px;cursor:pointer}
 </style></head><body>
 <header><div class="logo">🎓 영진전문대학교</div>
-<nav><a href="#dept">학과안내</a><a href="#admit">입학안내</a><a href="#career">취업</a><a href="#notice">공지사항</a><a href="#contact">오시는 길</a></nav></header>
+<nav><a href="#dept">학과안내</a><a href="#admit">입학안내</a><a href="#career">취업</a><a href="#notice">공지사항</a><a href="#contact">오시는 길</a><span id="userEmail" class="user"></span><button class="auth-btn" id="authBtn">로그인</button></nav></header>
 
 <div class="hero"><h1>꿈을 현실로, 취업에 강한 대학</h1>
 <p>기업 맞춤형 교육과 현장 중심 실무 역량을 키우는 영진전문대학교</p>
@@ -49,4 +61,51 @@ footer{background:#222;color:#aaa;text-align:center;padding:30px 5%;font-size:14
 <li>신입생 모집 안내 <span>예시</span></li><li>학과별 설명회 일정 <span>예시</span></li><li>취업 박람회 개최 <span>예시</span></li></ul></section>
 
 <footer id="contact">영진전문대학교 · 대구광역시 북구 복현로 · 이 페이지는 비공식 예시 홈페이지입니다.</footer>
+<div class="modal" id="modal"><div class="box"><button class="x" id="close">×</button>
+<h3 id="title">로그인</h3>
+<div class="tabs"><button class="on" id="tabLogin">로그인</button><button id="tabSignup">회원가입</button></div>
+<form id="form"><input type="email" id="email" placeholder="이메일" required autocomplete="email">
+<input type="password" id="pw" placeholder="비밀번호 (6자 이상)" minlength="6" required autocomplete="current-password">
+<button class="submit" id="submit">로그인</button></form><div class="msg" id="msg"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ▼ Supabase 연동 시 아래 두 값만 채우세요 (Project Settings > API)
+const SUPABASE_URL = "https://fxwwmxzehihgfgzlaglf.supabase.co";      // 예: https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_MIX_Za0aEPKxUik7W-vJsg_5ZTyJ5JJ"; // anon public key (service_role 키는 절대 넣지 마세요)
+
+const $=id=>document.getElementById(id);
+const configured = SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase;
+const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let mode="login", user=null;
+
+function say(t,c){$("msg").textContent=t;$("msg").className="msg "+(c||"")}
+function setMode(m){mode=m;$("tabLogin").classList.toggle("on",m=="login");$("tabSignup").classList.toggle("on",m=="signup");
+ $("title").textContent=$("submit").textContent=m=="login"?"로그인":"회원가입";say("")}
+function render(){$("userEmail").textContent=user?user.email:"";$("authBtn").textContent=user?"로그아웃":"로그인"}
+
+$("authBtn").onclick=async()=>{
+ if(user){ if(sb) await sb.auth.signOut(); user=null; render(); return }
+ $("modal").classList.add("on")};
+$("close").onclick=()=>$("modal").classList.remove("on");
+$("tabLogin").onclick=()=>setMode("login");
+$("tabSignup").onclick=()=>setMode("signup");
+
+$("form").onsubmit=async e=>{
+ e.preventDefault();
+ if(!sb) return say("Supabase 설정 전입니다. SUPABASE_URL / ANON_KEY를 입력하세요.","err");
+ const email=$("email").value, password=$("pw").value;
+ const {data,error}= mode=="login"
+   ? await sb.auth.signInWithPassword({email,password})
+   : await sb.auth.signUp({email,password});
+ if(error) return say(error.message,"err");
+ if(mode=="signup" && !data.session) return say("가입 완료! 이메일 인증 후 로그인하세요.","ok");
+ $("modal").classList.remove("on"); $("form").reset();
+};
+
+if(sb){
+ sb.auth.getSession().then(({data})=>{user=data.session?.user||null;render()});
+ sb.auth.onAuthStateChange((_e,session)=>{user=session?.user||null;render()});
+}
+</script>
 </body></html>
