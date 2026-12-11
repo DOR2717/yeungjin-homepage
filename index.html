@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="영진전문대">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>영진전문대학교</title>
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;color:#222;line-height:1.6}
 a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;background:#fff;box-shadow:0 1px 6px #0002;display:flex;justify-content:space-between;align-items:center;padding:14px 5%;z-index:9}
+header{position:sticky;top:0;padding-top:calc(14px + env(safe-area-inset-top))!important;background:#fff;box-shadow:0 1px 6px #0002;display:flex;justify-content:space-between;align-items:center;padding:14px 5%;z-index:9}
 .logo{font-weight:800;font-size:22px;color:#0b3d91}
 nav a{margin-left:24px;font-weight:600}nav a:hover{color:#e4572e}
 .hero{background:linear-gradient(135deg,#0b3d91,#1b78d0);color:#fff;text-align:center;padding:110px 5%}
@@ -44,6 +51,19 @@ footer{background:#222;color:#aaa;text-align:center;padding:30px 5%;font-size:14
 .pv{white-space:pre-wrap;padding:16px 0;border-bottom:1px solid #ddd}
 .cm{padding:10px 0;border-bottom:1px dashed #ddd;display:flex;justify-content:space-between;gap:10px;white-space:pre-wrap}
 .cm small{color:#888}
+body{word-break:keep-all;-webkit-text-size-adjust:100%}
+@media(max-width:700px){
+ header{flex-direction:column;align-items:stretch;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 4% 8px!important}
+ .logo{font-size:19px}
+ nav{display:flex;align-items:center;gap:14px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+ nav a{margin-left:0;flex:none}.user{display:none}.auth-btn{margin-left:auto;flex:none;position:sticky;right:0;box-shadow:-10px 0 8px #fff}
+ .hero{padding:70px 5%}.hero h1{font-size:28px}.hero p{font-size:16px}
+ section{padding:44px 5%}h2{font-size:24px}
+ .board .bar{flex-direction:column;align-items:stretch;gap:8px}.board .bar form{width:100%}.board .bar form input{flex:1;min-width:0}
+ .post-item{flex-direction:column;gap:2px}.post-item small{white-space:normal}
+ .cm{flex-direction:column}
+ footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+}
 </style></head><body>
 <header><div class="logo">🎓 영진전문대학교</div>
 <nav><a href="#dept">학과안내</a><a href="#admit">입학안내</a><a href="#career">취업</a><a href="#notice">공지사항</a><a href="#board">게시판</a><a href="#contact">오시는 길</a><span id="userEmail" class="user"></span><button class="auth-btn" id="authBtn">로그인</button></nav></header>
@@ -190,5 +210,14 @@ async function showPost(id,count){
 }
 const _r=render; render=function(){_r();boardRender()};
 boardRender();
+// iPhone 홈 화면 아이콘: 이미지 파일 없이 코드로 그려서 연결
+(function(){try{
+ var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");
+ x.fillStyle="#0b3d91";x.fillRect(0,0,180,180);x.fillStyle="#1b78d0";x.fillRect(0,130,180,50);
+ x.fillStyle="#fff";x.textAlign="center";x.font="700 46px 'Apple SD Gothic Neo','Noto Sans CJK KR','Malgun Gothic',sans-serif";
+ x.fillText("영진",90,82);x.fillText("전문대",90,132);
+ var l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l);
+}catch(e){}})();
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body></html>
