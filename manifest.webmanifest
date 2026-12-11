@@ -1,0 +1,15 @@
+{
+  "name": "영진전문대학교",
+  "short_name": "영진전문대",
+  "description": "영진전문대학교 비공식 예시 홈페이지",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3d91",
+  "theme_color": "#0b3d91",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
